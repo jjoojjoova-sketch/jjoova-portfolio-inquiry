@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#8E4B28" />
+  <title>작업 의뢰 메시지 보내기</title>
+  <meta name="description" content="포트폴리오 작업 의뢰 및 협업 문의" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&display=swap" />
+  <style>
+    :root {
+      --bg-1: #8E4B28;
+      --bg-2: #8A4524;
+      --card: #FDFBF7;
+      --ink: #262220;
+      --script: #9B522D;
+      --badge-bg: #EFE7DC;
+      --badge-ink: #7B4B2E;
+      --input-bg: #FFFFFF;
+      --input-border: #E2DCD5;
+      --input-border-hover: #D2C6B8;
+      --placeholder: #B4A99C;
+      --label: #3A342F;
+      --btn: #9A4B26;
+      --btn-hover: #823E1E;
+      --btn-active: #6F3519;
+      --ring: rgba(154, 75, 38, 0.28);
+      --error: #B42318;
+      --muted: #7A726A;
+      --radius-card: 24px;
+      --radius-input: 12px;
+      --radius-btn: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255, 220, 180, 0.16), transparent 60%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 40px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      color: rgba(255, 245, 235, 0.88);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: #fff;
+      transform: translateX(-2px);
+    }
+
+    .back-link:focus-visible {
+      outline: 2px solid #F4D9C4;
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: var(--radius-card);
+      box-shadow:
+        0 24px 60px rgba(62, 22, 8, 0.32),
+        0 2px 8px rgba(62, 22, 8, 0.12);
+      padding: 40px;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .script {
+      margin: 0 0 4px;
+      font-family: "Dancing Script", cursive;
+      font-weight: 600;
+      font-size: 22px;
+      line-height: 1.2;
+      color: var(--script);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .badge {
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    form { display: block; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .row .field { margin-bottom: 0; }
+
+    label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--label);
+      letter-spacing: -0.02em;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-input);
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    select {
+      padding-right: 42px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237B4B2E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+      cursor: pointer;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    input:hover,
+    select:hover,
+    textarea:hover {
+      border-color: var(--input-border-hover);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--btn);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .field.error input,
+    .field.error select,
+    .field.error textarea {
+      border-color: var(--error);
+      box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.12);
+    }
+
+    .error-text {
+      display: none;
+      font-size: 12px;
+      color: var(--error);
+      margin: 0;
+    }
+
+    .field.error .error-text { display: block; }
+
+    .honey {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      height: 0;
+      width: 0;
+      overflow: hidden;
+    }
+
+    .submit {
+      width: 100%;
+      margin-top: 8px;
+      border: 0;
+      border-radius: var(--radius-btn);
+      background: var(--btn);
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      padding: 15px 18px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(122, 48, 18, 0.28);
+      transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .submit:hover:not(:disabled) {
+      background: var(--btn-hover);
+      box-shadow: 0 10px 22px rgba(122, 48, 18, 0.34);
+    }
+
+    .submit:active:not(:disabled) {
+      background: var(--btn-active);
+      transform: translateY(1px);
+    }
+
+    .submit:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px var(--ring), 0 8px 18px rgba(122, 48, 18, 0.28);
+    }
+
+    .submit:disabled {
+      opacity: 0.78;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .submit.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result {
+      display: none;
+      text-align: center;
+      padding: 16px 4px 4px;
+    }
+
+    .result.show { display: block; }
+    .form-wrap.hide { display: none; }
+
+    .result-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: #F3E8DC;
+      color: var(--btn);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .result h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .result p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+      letter-spacing: -0.02em;
+    }
+
+    .result a.btn-like,
+    .result button.secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border: 0;
+      border-radius: var(--radius-btn);
+      background: var(--btn);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      padding: 13px 18px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(122, 48, 18, 0.28);
+    }
+
+    .result button.ghost,
+    .result a.ghost {
+      display: inline-flex;
+      margin-top: 12px;
+      background: transparent;
+      color: var(--btn);
+      box-shadow: none;
+      border: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 24px 16px 32px; }
+      .card { padding: 24px 20px; }
+      .title { font-size: 20px; }
+      .row { grid-template-columns: 1fr; gap: 16px; }
+      .script { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="https://tarsier-rflvqy.my.canva.site/">← 포트폴리오로 돌아가기</a>
+
+  <main class="card" id="card">
+    <div class="form-wrap" id="formWrap">
+      <header class="header">
+        <div>
+          <p class="script">Send a Message</p>
+          <h1 class="title">작업 의뢰 메시지 보내기</h1>
+        </div>
+        <span class="badge">협업 문의</span>
+      </header>
+
+      <form id="inquiryForm" novalidate>
+        <div class="honey" aria-hidden="true">
+          <label>Leave blank<input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="row">
+          <div class="field" id="field-name">
+            <label for="name">성함 / 브랜드명</label>
+            <input id="name" name="성함_브랜드명" type="text" required autocomplete="name" placeholder="예: 김하늘 / 하늘스튜디오" />
+            <p class="error-text">성함 또는 브랜드명을 입력해 주세요.</p>
+          </div>
+          <div class="field" id="field-contact">
+            <label for="contact">회신받을 연락처 / 이메일</label>
+            <input id="contact" name="연락처_이메일" type="text" required autocomplete="email" inputmode="email" placeholder="example@email.com" />
+            <p class="error-text">회신받을 이메일 또는 연락처를 입력해 주세요.</p>
+          </div>
+        </div>
+
+        <div class="field" id="field-category">
+          <label for="category">의뢰 분야</label>
+          <select id="category" name="의뢰_분야" required>
+            <option value="AI 캐릭터 · 일러스트 제작" selected>AI 캐릭터 · 일러스트 제작</option>
+            <option value="핸드메이드 공예 · 오브제 비주얼">핸드메이드 공예 · 오브제 비주얼</option>
+            <option value="AI 이미지 · 영상 스토리텔링">AI 이미지 · 영상 스토리텔링</option>
+            <option value="브랜드 협업 · 기타 문의">브랜드 협업 · 기타 문의</option>
+          </select>
+        </div>
+
+        <div class="field" id="field-message">
+          <label for="message">문의 내용</label>
+          <textarea id="message" name="문의_내용" required placeholder="만들고 싶으신 캐릭터 분위기나 프로젝트 일정을 편하게 적어주세요."></textarea>
+          <p class="error-text">문의 내용을 입력해 주세요.</p>
+        </div>
+
+        <button class="submit" id="submitBtn" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="btn-label">작업 의뢰 메시지 보내기</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="result" id="successView" role="status">
+      <div class="result-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6L9 17l-5-5" />
+        </svg>
+      </div>
+      <h2>메시지를 보내 드렸어요</h2>
+      <p>보내 주신 작업 의뢰를 확인한 뒤 빠르게 회신드릴게요.<br />소중한 문의 감사합니다.</p>
+      <a class="btn-like" href="https://tarsier-rflvqy.my.canva.site/">포트폴리오로 돌아가기</a>
+    </div>
+
+    <div class="result" id="errorView">
+      <div class="result-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v5" />
+          <path d="M12 16h.01" />
+        </svg>
+      </div>
+      <h2>잠시 전송에 실패했어요</h2>
+      <p id="errorCopy">네트워크 문제로 메시지를 보내지 못했어요. 아래 버튼으로 메일을 직접 보내 주시거나, 잠시 후 다시 시도해 주세요.</p>
+      <a class="btn-like" id="mailtoBtn" href="#">이메일로 직접 보내기</a>
+      <button type="button" class="ghost" id="retryBtn">다시 시도하기</button>
+    </div>
+  </main>
+
+  <script>
+    const FORM_ENDPOINT = "https://formsubmit.co/ajax/jjoojjoova@gmail.com";
+    const PORTFOLIO_URL = "https://tarsier-rflvqy.my.canva.site/";
+    const RECIPIENT = "jjoojjoova@gmail.com";
+
+    const form = document.getElementById("inquiryForm");
+    const formWrap = document.getElementById("formWrap");
+    const successView = document.getElementById("successView");
+    const errorView = document.getElementById("errorView");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnLabel = submitBtn.querySelector(".btn-label");
+    const mailtoBtn = document.getElementById("mailtoBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const errorCopy = document.getElementById("errorCopy");
+
+    const fields = {
+      name: document.getElementById("field-name"),
+      contact: document.getElementById("field-contact"),
+      message: document.getElementById("field-message")
+    };
+
+    const nameInput = document.getElementById("name");
+    const contactInput = document.getElementById("contact");
+    const categoryInput = document.getElementById("category");
+    const messageInput = document.getElementById("message");
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.classList.toggle("loading", isLoading);
+      btnLabel.textContent = isLoading ? "보내는 중..." : "작업 의뢰 메시지 보내기";
+    }
+
+    function setError(fieldEl, hasError) {
+      fieldEl.classList.toggle("error", hasError);
+    }
+
+    function isValidContact(value) {
+      const v = value.trim();
+      if (!v) return false;
+      if (v.includes("@")) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      }
+      return v.replace(/[^\d]/g, "").length >= 8;
+    }
+
+    function validate() {
+      const nameOk = nameInput.value.trim().length > 0;
+      const contactOk = isValidContact(contactInput.value);
+      const messageOk = messageInput.value.trim().length > 0;
+      setError(fields.name, !nameOk);
+      setError(fields.contact, !contactOk);
+      setError(fields.message, !messageOk);
+      if (!contactOk && contactInput.value.includes("@")) {
+        fields.contact.querySelector(".error-text").textContent = "이메일 형식을 다시 확인해 주세요.";
+      } else {
+        fields.contact.querySelector(".error-text").textContent = "회신받을 이메일 또는 연락처를 입력해 주세요.";
+      }
+      return nameOk && contactOk && messageOk;
+    }
+
+    ["input", "blur"].forEach((evt) => {
+      nameInput.addEventListener(evt, () => {
+        if (fields.name.classList.contains("error")) setError(fields.name, !nameInput.value.trim());
+      });
+      contactInput.addEventListener(evt, () => {
+        if (fields.contact.classList.contains("error")) validate();
+      });
+      messageInput.addEventListener(evt, () => {
+        if (fields.message.classList.contains("error")) setError(fields.message, !messageInput.value.trim());
+      });
+    });
+
+    function buildMailto() {
+      const subject = encodeURIComponent("[포트폴리오 작업 의뢰] 새 문의가 도착했습니다");
+      const body = encodeURIComponent(
+        "성함 / 브랜드명: " + nameInput.value.trim() + "\n" +
+        "회신받을 연락처 / 이메일: " + contactInput.value.trim() + "\n" +
+        "의뢰 분야: " + categoryInput.value + "\n\n" +
+        "문의 내용:\n" + messageInput.value.trim()
+      );
+      return "mailto:" + RECIPIENT + "?subject=" + subject + "&body=" + body;
+    }
+
+    function showSuccess() {
+      formWrap.classList.add("hide");
+      errorView.classList.remove("show");
+      successView.classList.add("show");
+    }
+
+    function showError(message) {
+      formWrap.classList.add("hide");
+      successView.classList.remove("show");
+      if (message) errorCopy.textContent = message;
+      mailtoBtn.href = buildMailto();
+      errorView.classList.add("show");
+    }
+
+    retryBtn.addEventListener("click", () => {
+      errorView.classList.remove("show");
+      formWrap.classList.remove("hide");
+      setLoading(false);
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!validate()) {
+        const firstError = form.querySelector(".field.error input, .field.error textarea");
+        if (firstError) firstError.focus();
+        return;
+      }
+
+      const honey = form.querySelector('input[name="_honey"]');
+      if (honey && honey.value) {
+        showSuccess();
+        return;
+      }
+
+      setLoading(true);
+
+      const contact = contactInput.value.trim();
+      const payload = {
+        성함_브랜드명: nameInput.value.trim(),
+        연락처_이메일: contact,
+        의뢰_분야: categoryInput.value,
+        문의_내용: messageInput.value.trim(),
+        _subject: "[포트폴리오 작업 의뢰] 새 문의가 도착했습니다",
+        _template: "table",
+        _captcha: "false"
+      };
+
+      if (contact.includes("@")) {
+        payload._replyto = contact;
+      }
+
+      try {
+        const response = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && (data.success === "true" || data.success === true)) {
+          showSuccess();
+          return;
+        }
+
+        const msg = (data.message || data.error || "").toString();
+        if (/confirm|activate|활성화|확인/i.test(msg)) {
+          showError("첫 문의 전송을 위해 jjoojjoova@gmail.com 메일함에서 FormSubmit 확인 링크를 한 번만 눌러 주세요. 확인 전까지는 아래 버튼으로 메일을 직접 보내실 수 있어요.");
+        } else {
+          showError("메시지를 보내지 못했어요. 아래 버튼으로 메일을 직접 보내 주시거나, 잠시 후 다시 시도해 주세요.");
+        }
+      } catch (err) {
+        showError("네트워크 문제로 메시지를 보내지 못했어요. 아래 버튼으로 메일을 직접 보내 주시거나, 잠시 후 다시 시도해 주세요.");
+      } finally {
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>
